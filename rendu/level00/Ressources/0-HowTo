@@ -1,0 +1,48 @@
+#log with SSH on localhost or IP shown on network
+ssh level00@127.0.0.1 -p 4242
+
+# LOGIN
+Login: level00
+password : level00
+
+#Find password then login on flagXX and getflag
+su flag00
+getflag
+
+#get the token given for next lvl password
+
+***********************************
+
+level00@SnowCrash:~$ users
+level00
+level00@SnowCrash:~$ groups
+level00 users
+
+# Find files with from / search in filtered group/user flag00, redirect all errors to /dev/null
+level00@SnowCrash:~$ find / -user flag00 -group flag00 2>/dev/null
+/usr/sbin/john
+/rofs/usr/sbin/john
+
+level00@SnowCrash:~$ cat /usr/sbin/john
+cdiiddwpgswtgt
+level00@SnowCrash:~$ cat /rofs/usr/sbin/john
+cdiiddwpgswtgt
+
+#Déchiffrement :
+https://www.dcode.fr/identification-chiffrement
+Le chiffrement est de type 'Chiffre Affine'
+
+https://www.dcode.fr/chiffre-affine : cdiiddwpgswtgt
+
+Donne en 1er :
+nottoohardhere
+
+#get LVLUP
+level00@SnowCrash:~$ su flag00
+Password: nottoohardhere
+
+flag00@SnowCrash:~$ getflag
+Check flag.Here is your token : x24ti5gi3x0ol2eh4esiuxias
+
+# switch level to 01 :
+su level01

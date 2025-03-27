@@ -1,0 +1,63 @@
+#log with SSH on localhost or IP shown on network
+ssh level09@127.0.0.1 -p 4242
+
+# LOGIN
+Login: level09
+password : 25749xKZ8L7DkSCwJkT9dyv6f
+
+#Find password then login on flagXX and getflag
+su flag09
+getflag
+
+#get the token given for next lvl password
+
+***********************************
+
+level09@SnowCrash:~$ users
+level09
+
+level09@SnowCrash:~$ groups
+level09 users
+
+level09@SnowCrash:~$ ls -l
+total 12
+-rwsr-sr-x 1 flag09 level09 7640 Mar  5  2016 level09
+----r--r-- 1 flag09 level09   26 Mar  5  2016 token
+
+# try to exec and see the output
+level09@SnowCrash:~$ ./level09
+You need to provied only one arg.
+
+#To understand the encryption mechanism, try with a known string
+level09@SnowCrash:~$ ./level09 aaaaaaaaaaaaaaaaaa
+abcdefghijklmnopqr
+
+#We notice that each letter is shifted from its original position, indicating a simple cipher.
+level09@SnowCrash:~$ ./level09 111111111111111111
+123456789:;<=>?@AB
+
+level09@SnowCrash:~$ ./level09 'cat token'
+cbv#xtqlv
+
+#The output appears to be an encrypted form of the content in token.
+level09@SnowCrash:~$ ./level09 $(cat token)
+f5mpq;v�E��{�{��TS�W�����
+
+# Create a Decryption Program in Python
+#To exploit this, we write a decryption program in Python. First, we create the decrypt.py file:
+level09@SnowCrash:~$ vim /tmp/decrypt.py
+>> code added into decrypt.py
+
+# Run the Decryption Program with the encrypted token:
+level09@SnowCrash:~$ python /tmp/decrypt.py $(cat token)
+
+
+level09@SnowCrash:~$ python /var/tmp/decr.py token
+f3iji1ju5yuevaus41q1afiuq
+
+#get flag
+level09@SnowCrash:~$ su flag09
+Password: f3iji1ju5yuevaus41q1afiuq
+
+flag09@SnowCrash:~$ getflag
+Check flag.Here is your token : s5cAJpM8ev6XHw998pRWG728z

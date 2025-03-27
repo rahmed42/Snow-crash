@@ -1,0 +1,107 @@
+#log with SSH on localhost or IP shown on network
+ssh level14@127.0.0.1 -p 4242
+
+# LOGIN
+Login: level14
+password : 2A31L79asukciNyi8uppkEuSx
+
+#Find password then login on flagXX and getflag
+su flag14
+getflag
+
+#get the token given for next lvl password
+
+***********************************
+level14@SnowCrash:~$ users
+level14
+
+level14@SnowCrash:~$ groups
+level14 users
+
+level14@SnowCrash:~$ ls -l
+total 0
+
+#It seems that we don't have any files here.
+-- Next we search the root directory of the virtual machine for relevant files:
+level14@SnowCrash:~$ find -name level14 2> /dev/null | grep -v proc
+level14@SnowCrash:~$ find -user level14 2> /dev/null | grep -v proc
+level14@SnowCrash:~$ find -group level14 2> /dev/null | grep -v proc
+level14@SnowCrash:~$ find -name flag14 2> /dev/null | grep -v proc
+level14@SnowCrash:~$ find -user flag14 2> /dev/null | grep -v proc
+level14@SnowCrash:~$
+
+#We don't find any files that we can exploit.
+Reverse Engineering getflag :
+-- The last solution is to reverse engineer the getflag binary.
+To do this, we will use GDB to disassemble and analyze the program.
+
+level14@SnowCrash:~$ gdb -q getflag
+#List all functions in the program:
+	(gdb) info functions
+	0x080484b0  getuid
+	0x08048540  ptrace
+
+#Disassemble the main function:
+	(gdb) disassemble main
+   0x08048989 <+67>:	call   0x8048540 <ptrace@plt>
+   0x0804898e <+72>:	test   %eax,%eax
+
+   0x08048afd <+439>:	call   0x80484b0 <getuid@plt>
+   0x08048b02 <+444>:	mov    %eax,0x18(%esp)
+We notice that the program uses ptrace() and getuid() functions.
+
+#Understand ptrace() and getuid()
+ptrace() provides a means by which one process (the "tracer") can observe
+	and control the execution of another process (the "tracee"). It is often used for debugging.
+getuid() gets the real user ID of the calling process.
+
+
+#Set breakpoints and modify values
+-- In Assembly, the EAX register stores the result of many operations, including the return value of system calls.
+
+We need to set breakpoints after the execution of ptrace() on test %eax,%eax
+	(gdb) break *0x0804898e
+		Breakpoint 1 at 0x804898e
+
+and before getuid() function to change the values checked by the program to bypass the protection.
+	(gdb) break getuid
+		Breakpoint 2 at 0x80484b0
+
+#Run the program
+	(gdb) run
+		Starting program: /bin/getflag
+		Breakpoint 1, 0x0804898e in main ()
+
+#Modify the value of EAX after ptrace():
+	(gdb) print $eax=0
+		$1 = 0
+
+	(gdb) continue
+
+#Look up the UID for flag14 in /etc/passwd:
+level14@SnowCrash:~$ cat /etc/passwd | grep flag14
+flag14:x:3014:3014::/home/flag/flag14:/bin/bash
+
+#Modify the value of EAX after getuid() to the UID of flag14:
+	(gdb) step
+		Single stepping until exit from function getuid,
+		which has no line number information.
+		0x08048b02 in main ()
+	(gdb) print $eax=3014
+		$2 = 3014
+
+#Retrieve the Flag
+After modifying the UID values, the getflag program should now execute correctly and reveal the flag.
+		(gdb) continue
+		Continuing.
+		Check flag.Here is your token : 7QiHafiNa3HVozsaXkawuYrTstxbpABHD8CPnHJ
+		[Inferior 1 (process 3727) exited normally]
+
+#Test flag
+level14@SnowCrash:~$ su flag14
+Password: 7QiHafiNa3HVozsaXkawuYrTstxbpABHD8CPnHJ
+Congratulation. Type getflag to get the key and send it to me the owner of this livecd :)
+
+flag14@SnowCrash:~$ getflag
+Check flag.Here is your token : 7QiHafiNa3HVozsaXkawuYrTstxbpABHD8CPnHJ
+flag14@SnowCrash:~$

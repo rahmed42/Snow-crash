@@ -1,0 +1,84 @@
+#log with SSH on localhost or IP shown on network
+ssh level13@127.0.0.1 -p 4242
+
+# LOGIN
+Login: level13
+password : g1qKMiRpXf53AWhDaU7FEkczr
+
+#Find password then login on flagXX and getflag
+su flag13
+getflag
+
+#get the token given for next lvl password
+
+***********************************
+level13@SnowCrash:~$ users
+level13
+
+level13@SnowCrash:~$ groups
+level13 users
+
+level13@SnowCrash:~$ ls -l
+total 8
+-rwsr-sr-x 1 flag13 level13 7303 Aug 30  2015 level13
+
+#We have an executable with flag13 rights
+level13@SnowCrash:~$ ./level13
+UID 2013 started us but we we expect 4242
+
+-- This indicates that the program checks the UID of the user who launches it and expects it to be 4242.
+
+#We need to analyze the executable to see what we can do with it
+level13@SnowCrash:~$ strings level13
+		getuid / UID %d started us but we we expect %d / boe]!ai0FB@.:|L6l@A?>qJ}I / your token is %s
+
+level13@SnowCrash:~$ nm -u level13
+         w _Jv_RegisterClasses
+         w __gmon_start__
+         U __libc_start_main@@GLIBC_2.0
+         U exit@@GLIBC_2.0
+         U getuid@@GLIBC_2.0
+         U printf@@GLIBC_2.0
+         U strdup@@GLIBC_2.0
+
+These commands show that the program checks the UID using the getuid() function and compares it to 4242.
+
+#We can use gdb to change the UID value to 4242
+GDB the GNU Project Debugger :
+allows us to see what is happening during runtime, set breakpoints, and analyze the behavior inside the program while it executes.
+We can also disassemble the program to view the assembly code.
+
+#log file in Ressources
+level13@SnowCrash:~$ gdb -q level13
+
+(gdb) info functions
+List all functions in the program:
+	0x08048380  getuid
+
+(gdb) disassemble main
+This gives us the assembly code of the main function. We notice a comparison after the call to getuid().
+   0x08048595 <+9>	:	call   0x8048380 <getuid@plt>
+   0x0804859a <+14>	:	cmp    $0x1092,%eax
+
+#Set a Breakpoint and Modify UID
+We can set a breakpoint at the comparison instruction and modify the value of the UID during runtime.
+Set a breakpoint at the comparison instruction:
+	(gdb) break *0x0804859a
+	Breakpoint 1 at 0x804859a
+
+Run the program:
+	run
+	Starting program: /home/user/level13/level13
+
+Modify the value of the EAX register in compare to 4242:
+	(gdb) set $eax=4242
+
+#Retrieve the Flag
+After modifying the UID to the expected value and continuing the execution,
+the program should proceed past the UID check and reveal the flag.
+
+Continue the execution:
+	(gdb) continue
+	Continuing.
+	your token is 2A31L79asukciNyi8uppkEuSx
+	[Inferior 1 (process 3374) exited with code 050]

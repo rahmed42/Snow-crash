@@ -1,0 +1,45 @@
+#log with SSH on localhost or IP shown on network
+ssh level02@127.0.0.1 -p 4242
+
+# LOGIN
+Login: level02
+password : f2av5il02puano7naaf6adaaf
+
+#Find password then login on flagXX and getflag
+su flag02
+getflag
+
+#get the token given for next lvl password
+
+***********************************
+
+level02@SnowCrash:~$ users
+level00 level01
+level02@SnowCrash:~$ groups
+level02 users
+
+#We have a PCAP file to check
+level02@SnowCrash:~$ ls
+level02.pcap
+
+#download the file on local computer :
+scp -P 4242 level02@127.0.0.1:~/level02.pcap .
+
+chmod 755 level02.pcap
+Open pcap file with wireshark
+we can see in the data export 1-export_pcap_data we have data clear in TCP flow
+
+Right click > Follow > TCP Stream > save as 2-Tcp_stream
+dot may be del key on each letters : remove one letter per dot
+login: l.le.ev.ve.el.lX.X > clean letters with dot : levelX
+Password: ft_wandr...NDRel.L0L > clean letters with dot : ft_waNDReL0L
+
+#get LVLUP
+level02@SnowCrash:~$ su flag02
+Password: ft_waNDReL0L
+
+flag02@SnowCrash:~$ getflag
+Check flag.Here is your token : kooda2puivaav1idi4f57q8iq
+
+# switch level to 03 :
+su level03
